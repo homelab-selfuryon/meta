@@ -3,6 +3,11 @@
 The principles every repository and cluster in the org follows. When a design choice is unclear,
 these decide it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/security-dark.png">
+  <img alt="Secure by default: signed artifacts, pull-only delivery, exact images by digest, least privilege per component and team, tenant isolation, no secrets in git and no personal access tokens." src="diagrams/security-light.png">
+</picture>
+
 ## Principles
 
 1. **Assume any single thing is compromised** — a workflow, a maintainer account, a laptop, a

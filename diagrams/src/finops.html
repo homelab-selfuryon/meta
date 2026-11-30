@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script><style>.canvas { display: grid; grid-template-columns: 220px 240px 220px; column-gap: 110px; align-items: center; padding: 40px 0; }</style></head>
+<body data-width="960"><div class="canvas">
+  <div class="node" id="kl"><b>kubelets</b><p>node and cAdvisor metrics</p></div>
+  <div class="node blue" id="vm"><b>VictoriaMetrics</b><p><code>victoria-metrics-system</code>, 90 days</p></div>
+  <div class="node teal" id="oc"><b>OpenCost</b><p><code>opencost-system</code>, a price list</p></div>
+</div>
+<script>EDGES = [["#kl","#vm",{label:"scrape"}],["#oc","#vm",{from:"t",to:"t",label:"scrape its metrics"}],["#vm","#oc",{from:"b",to:"b",label:"PromQL"}]];</script></body></html>

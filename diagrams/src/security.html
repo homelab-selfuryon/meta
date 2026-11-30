@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script><style>.canvas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sc { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 15px 16px; }
+.ic { font-size: 24px; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--teal-bg); color: var(--teal); }
+.sc b { display: block; font-weight: 700; font-size: 15.5px; margin-top: 10px; } .sc span { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.42; margin-top: 4px; }</style></head>
+<body data-width="960"><div class="canvas">
+<div class="sc"><div class="ic icon">verified</div><b>Signed artifacts</b><span>cosign keyless with provenance. Flux, gitops checks and Kyverno verify who signed and from which workflow.</span></div>
+<div class="sc"><div class="ic icon">cloud_download</div><b>Pull only</b><span>CI has no cluster credentials. The cluster pulls OCI artifacts pinned by digest; a rollback is a revert.</span></div>
+<div class="sc"><div class="ic icon">fingerprint</div><b>Exact images</b><span>Kyverno admits only images from the render, by exact digest. Tenant images must be ours and signed.</span></div>
+<div class="sc"><div class="ic icon">admin_panel_settings</div><b>Least privilege</b><span>A Flux ServiceAccount per component with a generated whitelist. Argo CD impersonates each team.</span></div>
+<div class="sc"><div class="ic icon">fence</div><b>Tenant isolation</b><span>PSA restricted, default-deny networking, no cluster-scoped objects, no shell into pods.</span></div>
+<div class="sc"><div class="ic icon">key</div><b>No secrets in git</b><span>OpenBao, mounted as files. Cross-repo PRs through octo-sts: no personal access tokens.</span></div>
+</div></body></html>

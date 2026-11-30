@@ -7,41 +7,10 @@ contracts: [delivery.md](delivery.md); the architecture behind it:
 
 ## The lifecycle at a glance
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart TB
-    subgraph pr["Pull request"]
-        direction LR
-        ci["<b>ci.yaml</b><br/>tests, lints,<br/>final-check (required)"]
-        preview["<b>label preview</b><br/>preview.yaml builds,<br/>namespace &lt;team&gt;-pr-&lt;n&gt;"]
-    end
-
-    subgraph release["Release"]
-        direction LR
-        rp["<b>release-please</b><br/>release PR,<br/>changelog"]
-        tag["<b>tag v1.2.0</b><br/>app-release: image,<br/>manifests, signed"]
-        stg["<b>PR to gitops</b><br/>staging.json,<br/>auto-merge"]
-        rp --> tag --> stg
-    end
-
-    subgraph prod["Promote"]
-        direction LR
-        promote["<b>Actions → promote</b><br/>from the tag,<br/>environment prod"]
-        prodpr["<b>PR to gitops</b><br/>prod.json,<br/>the team approves"]
-        promote --> prodpr
-    end
-
-    cluster["<b>cluster</b>: gitops verify → publish → Flux → Argo CD<br/>syncs as the namespace's deploy ServiceAccount"]
-
-    pr -->|merge to main| release
-    release --> cluster
-    release ~~~ prod
-    prod --> cluster
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/app-change-dark.png">
+  <img alt="Pull request: CI and an optional preview. Release: release-please, tag, signed image and manifests, PR to gitops staging.json that auto-merges. Promote: from the tag, PR to gitops prod.json that the team approves. Cluster: gitops publishes, Flux applies, Argo CD syncs as the team." src="diagrams/app-change-light.png">
+</picture>
 
 ## 1. A new app
 

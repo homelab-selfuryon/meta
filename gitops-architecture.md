@@ -7,32 +7,10 @@ the principles in [security-baseline.md](security-baseline.md).
 
 ## The shape
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart TB
-    subgraph sources["Source repositories (CI renders, signs, opens a PR)"]
-        direction LR
-        pc["<b>platform-components</b><br/>one artifact per<br/>cluster, a dir per set"]
-        apps["<b>app repositories</b><br/>image + manifests<br/>per version"]
-    end
-
-    gitops["<b>gitops</b>: digests per cluster and environment<br/>verify on PR, publish a signed artifact per cluster"]
-
-    subgraph cluster["Cluster (pulls, verifies, never pushed to)"]
-        direction LR
-        flux["<b>Flux</b><br/>platform sets,<br/>Argo CD objects"]
-        argo["<b>Argo CD</b><br/>tenant manifests,<br/>per-team impersonation"]
-        kyverno["<b>Kyverno</b><br/>admission:<br/>the last fence"]
-        flux --> argo
-    end
-
-    sources -->|"PR: new digest"| gitops
-    gitops -->|"signed OCI artifact"| cluster
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/delivery-dark.png">
+  <img alt="App repositories and platform-components publish signed OCI artifacts and open PRs to gitops with new digests; the cluster pulls: Flux applies the platform sets and the Argo CD Applications, Argo CD syncs team apps as the team, Kyverno guards admission." src="diagrams/delivery-light.png">
+</picture>
 
 - **Pull, never push.** No CI job holds cluster credentials; the cluster pulls signed artifacts from
   GHCR. The only way in from outside is the private access path and, for emergencies, break-glass.

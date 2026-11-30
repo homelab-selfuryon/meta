@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script><style>.canvas { display: grid; grid-template-columns: 480px 1fr; column-gap: 70px; align-items: center; }
+.out { display: flex; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 7px 0; }
+.num { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; color: var(--panel); background: var(--teal); }
+.out b { display: block; font-weight: 700; } .out span { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.4; margin-top: 3px; }
+.code pre { font-size: 14px; }</style></head>
+<body data-width="960"><div class="canvas">
+<div class="code" id="code"><div class="bar"><i></i><i></i><i></i><span>components/security/openbao/openbao.cue</span></div><pre><span class="k">whitelist</span>: [
+  schema.<span class="n">#ClusterRole</span> &amp; {
+    <span class="k">names</span>: [<span class="s">"openbao-namespace-reader"</span>]
+  },
+  schema.<span class="n">#ClusterRoleBinding</span> &amp; {
+    <span class="k">names</span>: [<span class="s">"openbao-system-openbao-server-binding"</span>,
+            <span class="s">"openbao-namespace-reader"</span>]
+    <span class="c">// TokenReview for Kubernetes auth</span>
+    <span class="k">bind</span>: [<span class="s">"system:auth-delegator"</span>]
+  },
+]</pre></div>
+<div>
+<div class="out" id="o1"><div class="num">1</div><div><b>CI, on the render</b><span>every cluster-scoped object must match, or the PR fails</span></div></div>
+<div class="out" id="o2"><div class="num">2</div><div><b>RBAC</b><span>the component's own Flux ServiceAccount can create only these</span></div></div>
+<div class="out" id="o3"><div class="num">3</div><div><b>Admission</b><span>a generated Kyverno policy denies anything else</span></div></div>
+</div></div>
+<script>EDGES = [["#code","#o1"],["#code","#o2"],["#code","#o3"]];</script></body></html>

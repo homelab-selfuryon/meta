@@ -25,46 +25,10 @@ means one digest to move or revert, and every set always comes from the same ren
 
 ## From a commit to the cluster
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart TB
-    subgraph inputs["Inputs (platform-components)"]
-        direction LR
-        renovate["<b>Renovate</b><br/>registry/latest.json"]
-        person["<b>a person</b><br/>components, policies,<br/>teams"]
-        promote["<b>Promote</b> workflow<br/>latest → pins.json<br/>of one cluster"]
-        renovate --> promote
-    end
-
-    subgraph pr["Pull request"]
-        direction LR
-        render["<b>render</b><br/>helm template + CUE<br/>per cluster"]
-        checks["<b>checks</b><br/>whitelists, kubeconform,<br/>Kyverno CLI"]
-        diff["<b>object diff</b><br/>against main's render"]
-        render --> checks --> diff
-    end
-
-    subgraph release["Merge to main: release.yaml"]
-        direction LR
-        push["cluster artifact pushed,<br/>signed (cosign keyless)"]
-        gpr["PR to gitops:<br/>releases.json<br/>platform approves"]
-        push --> gpr
-    end
-
-    subgraph cluster["Merge in gitops"]
-        direction LR
-        publish["gitops publish<br/>signed per cluster"]
-        flux["<b>Flux</b> verifies,<br/>applies set by set"]
-        comps["one Kustomization<br/>per component,<br/>own ServiceAccount"]
-        publish --> flux --> comps
-    end
-
-    inputs --> pr --> release --> cluster
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/platform-change-dark.png">
+  <img alt="Renovate bumps latest.json, promote copies versions into a cluster's pins.json; the PR renders, checks and shows an object diff; on main a signed cluster artifact is pushed and a PR to gitops releases.json opened for the platform to approve; after merge gitops publishes, Flux verifies and applies set by set, a Kustomization per component with its own ServiceAccount." src="diagrams/platform-change-light.png">
+</picture>
 
 1. **Inputs.** Renovate bumps chart versions and digests in `registry/latest.json` (field order
    there is a Renovate regex contract). Nothing reaches a cluster from there directly: the

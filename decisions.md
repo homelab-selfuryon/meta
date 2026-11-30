@@ -36,6 +36,22 @@ stay, struck through, with the reason. How the decisions fit together end to end
   every merge was a bypass, checks included.
   ~~`org`, `github-configuration`, `github-config`~~ — one repository for all provider config
   instead of one per provider.
+- **2026-11-30 — Every platform image is pinned by digest, and admission allows only the render's.**
+  Container images are registry entries `<component>:<image>` (`latest.json`, `pins.json`), moved by
+  Renovate and promote together with their chart; the render pins every container to `tag@digest`
+  and fails on one without a digest or older than the chart asks for. Four charts move from HTTP
+  repositories to their upstream OCI artifacts by digest; metrics-server and the Secrets Store CSI
+  driver have none and stay by version. Talos' own images (control plane, kubelet, CoreDNS,
+  installer) are pinned in `talos/images.json`, which the platform reads too; a Kubernetes upgrade
+  is a change there plus `apply-config`. In the cluster, `platform-images` admits outside tenant
+  namespaces only the images of the render, exactly; the `system` set and images an operator picks
+  (Flux controllers, Envoy proxies) by repository with a digest. ~~Exact for `system` too~~ — it
+  rolls out before the `policy` set, so a new Cilium image would wait for a list that comes after
+  it. ~~Signature checks of upstream images instead~~ — not every upstream signs; possible later on
+  top, per component. ~~A digest anywhere, no list~~ — leaves any image of six registries open.
+- **2026-11-30 — A cluster picks the components it runs.** `clusters/defaults.cue` says how each is
+  built, `#run` in the cluster which ones run; Cilium, Flux and Kyverno run everywhere, a
+  `dependsOn` must run in the same cluster.
 - **2026-11-26 — Teams and apps are declared once, in the `catalog` repository.** A directory per
   team (`teams/<team>/team.cue`, one `<app>.cue` per app) on a CUE schema with defaults; `cue cmd
 generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR carrying that file

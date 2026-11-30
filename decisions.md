@@ -41,7 +41,9 @@ stay, struck through, with the reason. How the decisions fit together end to end
   Renovate and promote together with their chart; the render pins every container to `tag@digest`
   and fails on one without a digest or older than the chart asks for. Four charts move from HTTP
   repositories to their upstream OCI artifacts by digest; metrics-server and the Secrets Store CSI
-  driver have none and stay by version. Talos' own images (control plane, kubelet, CoreDNS,
+  driver have none and come from git by the commit of their chart tag (local-path too), checked by
+  the render. Flux comes from the distribution embedded in the flux-operator image (by digest), not
+  from the public manifests artifact, whose `latest` moves. Talos' own images (control plane, kubelet, CoreDNS,
   installer) are pinned in `talos/images.json`, which the platform reads too; a Kubernetes upgrade
   is a change there plus `apply-config`. In the cluster, `platform-images` admits outside tenant
   namespaces only the images of the render, exactly; the `system` set and images an operator picks

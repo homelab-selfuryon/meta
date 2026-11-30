@@ -52,8 +52,12 @@ stay, struck through, with the reason. How the decisions fit together end to end
   it. ~~Signature checks of upstream images instead~~ — not every upstream signs; possible later on
   top, per component. ~~A digest anywhere, no list~~ — leaves any image of six registries open.
 - **2026-11-30 — A cluster picks the components it runs.** `clusters/defaults.cue` says how each is
-  built, `#run` in the cluster which ones run; Cilium, Flux and Kyverno run everywhere, a
-  `dependsOn` must run in the same cluster.
+  built and whether it runs by default (`#run`: `*true` everywhere, `*false` where a cluster turns
+  it on); a cluster sets only what differs. Cilium, Flux and Kyverno run everywhere, a `dependsOn`
+  must run in the same cluster. ~~A full list per cluster~~ — repeats the defaults in every
+  cluster. ~~`enabled` inside each component~~ — a turned-off component would still be built
+  (versions needed in every cluster's pins) and every consumer (rbac, policies, render) would have
+  to filter it out; and where a component runs is the fleet's choice, not the chart's.
 - **2026-11-26 — Teams and apps are declared once, in the `catalog` repository.** A directory per
   team (`teams/<team>/team.cue`, one `<app>.cue` per app) on a CUE schema with defaults; `cue cmd
 generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR carrying that file

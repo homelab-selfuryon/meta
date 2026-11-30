@@ -4,8 +4,9 @@
 
 Everything cluster-scoped:
 
-- `clusters/<cluster>/` — cluster definition (including `#run`: the components it runs besides
-  Cilium, Flux and Kyverno, which every cluster runs), `pins.json`, Talos patches.
+- `clusters/<cluster>/` — cluster definition (including `#run`: which components it turns on or
+  off against the defaults in `clusters/defaults.cue`; Cilium, Flux and Kyverno always run),
+  `pins.json`, Talos patches.
 - `components/<category>/<name>/` — one CUE package per component: upstream chart + typed values
   (rendered with `helm template` in CI) and/or plain objects, its namespace, network policy, and its
   **cluster-scoped whitelist**.

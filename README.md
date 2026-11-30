@@ -64,6 +64,12 @@ Renovate:
 
 ## Stack
 
-Talos · Cilium (network policy, host firewall, Hubble) · Flux Operator · Argo CD · Kyverno (CEL
-policies) · Envoy Gateway (Gateway API) · cert-manager · external-dns · CloudNativePG · OpenBao +
-Secrets Store CSI driver · CUE · devenv · cosign · Renovate · OpenTofu · octo-sts.
+| Layer                    | Tools                                                                     |
+| ------------------------ | ------------------------------------------------------------------------- |
+| Nodes and network        | Talos, Cilium (network policy, host firewall, Hubble)                     |
+| Delivery                 | Flux Operator, Argo CD, cosign                                            |
+| Admission                | Kyverno (CEL policies)                                                    |
+| Ingress and certificates | Envoy Gateway (Gateway API), cert-manager, external-dns                   |
+| Data and secrets         | CloudNativePG, local-path provisioner, OpenBao + Secrets Store CSI driver |
+| Metrics and cost         | VictoriaMetrics, OpenCost                                                 |
+| Code and tooling         | CUE, devenv, Renovate, OpenTofu, octo-sts                                 |

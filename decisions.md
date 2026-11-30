@@ -8,6 +8,11 @@ stay, struck through, with the reason. How the decisions fit together end to end
 
 ### Organization
 
+- **2026-11-30 — Pictures are PNG rendered from HTML, in `meta/diagrams/`.** One HTML page per
+  picture on shared styles, rendered by headless Chrome to a light and a dark PNG that READMEs show
+  with `<picture>`; other repositories link the same files. ~~Mermaid~~ — no control over layout or
+  look, and long labels wrap unpredictably. ~~SVG~~ — the fonts would not load where GitHub shows
+  it, so the text would fall back and overflow its boxes.
 - **2026-11-07 — Separate GitHub org `homelab-selfuryon`.** Org-level policy (rulesets, custom
   properties, teams, OIDC subject prefix, one GHCR namespace) is the point of the example; a
   personal account has none of it. See [org.md](org.md).

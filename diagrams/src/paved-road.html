@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script><style>.canvas { display: grid; grid-template-columns: 330px 1fr; column-gap: 120px; align-items: center; } .left { display: flex; flex-direction: column; gap: 10px; }</style></head>
+<body data-width="860"><div class="canvas">
+<div class="left">
+  <div class="node" id="tpl"><b>rust-app-template</b><p>the starting point</p></div>
+  <div class="node" id="kit"><b>platform-kit</b><p><code>#App</code> CUE schema, devenv layers</p></div>
+  <div class="node" id="wf"><b>github-workflows</b><p>build, sign, release, promote</p></div>
+  <div class="node" id="gh"><b>.github</b><p>shared Renovate preset</p></div>
+  <div class="node" id="tf"><b>platform-terraform</b><p>repository, environments, OpenBao roles</p></div>
+</div>
+<div class="node blue" id="app"><b>an app repository</b><p>the team writes code and one <code>deploy.cue</code>; the rest is versioned dependencies that Renovate bumps</p></div>
+</div>
+<script>EDGES = [["#tpl","#app"],["#kit","#app"],["#wf","#app"],["#gh","#app"],["#tf","#app",{kind:"pr"}]];</script></body></html>

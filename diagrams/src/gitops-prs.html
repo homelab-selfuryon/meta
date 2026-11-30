@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script><style>.prs { display: grid; grid-template-columns: 1fr 34px 1.25fr; row-gap: 10px; align-items: stretch; } .prs .arr { display: grid; place-items: center; color: var(--muted); font-size: 20px; }</style></head>
+<body data-width="960"><div class="canvas">
+<div class="lane"><div class="lbl">pull requests to gitops</div><div class="prs">
+  <div class="node"><b>platform-components release</b><p>a signed artifact per cluster</p></div><div class="arr">→</div>
+  <div class="node blue"><b><code>clusters/&lt;cluster&gt;/releases.json</code></b><span class="badge approve">platform approves</span></div>
+  <div class="node"><b>app release</b><p>tag v*: image and manifests</p></div><div class="arr">→</div>
+  <div class="node blue"><b><code>apps/&lt;team&gt;/&lt;app&gt;/staging.json</code></b><span class="badge auto">auto-merge after checks</span></div>
+  <div class="node"><b>app promote</b><p>the same tag, environment prod</p></div><div class="arr">→</div>
+  <div class="node blue"><b><code>apps/&lt;team&gt;/&lt;app&gt;/prod.json</code></b><span class="badge approve">team approves</span></div>
+</div></div>
+<div class="down">↓ <span class="badge">checks: signatures and signers, render, object diff</span></div>
+<div class="lane teal"><div class="lbl">after merge</div><div class="row">
+  <div class="node teal"><b>publish</b><p>a signed OCI artifact per cluster</p></div><div class="arr">→</div>
+  <div class="node teal"><b>Flux</b><p>verifies it, applies sets and Applications</p></div><div class="arr">→</div>
+  <div class="node teal"><b>Argo CD</b><p>syncs each app as its team</p></div></div></div>
+</div></body></html>

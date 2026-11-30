@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script></head>
+<body data-width="960"><div class="canvas">
+<div class="lane"><div class="lbl">versions · platform-components</div><div class="row">
+  <div class="node"><b>Renovate</b><p>bumps charts and images in <code>registry/latest.json</code></p></div><div class="arr">→</div>
+  <div class="node"><b>promote</b><p>copies versions into <code>clusters/&lt;c&gt;/pins.json</code> as a PR; hold or skip any</p></div></div></div>
+<div class="down">↓</div>
+<div class="lane"><div class="lbl">pull request</div><div class="row">
+  <div class="node"><b>render</b><p>CUE + <code>helm template</code>, every image pinned by digest</p></div><div class="arr">→</div>
+  <div class="node"><b>checks</b><p>whitelists, kubeconform, Kyverno CLI</p></div><div class="arr">→</div>
+  <div class="node"><b>object diff</b><p>against main's render, as a PR comment</p></div></div></div>
+<div class="down">↓ <span class="badge">merge</span></div>
+<div class="lane"><div class="lbl">main</div><div class="row">
+  <div class="node"><b>cluster artifact</b><p>one per cluster, a directory per set, cosign keyless</p></div><div class="arr">→</div>
+  <div class="node blue"><b>PR to gitops</b><p><code>clusters/&lt;c&gt;/releases.json</code></p><span class="badge approve">platform approves</span></div></div></div>
+<div class="down">↓ <span class="badge">merge in gitops</span></div>
+<div class="lane teal"><div class="lbl">cluster</div><div class="row">
+  <div class="node teal"><b>gitops publish</b><p>signed artifact per cluster</p></div><div class="arr">→</div>
+  <div class="node teal"><b>Flux</b><p>verifies, applies set by set: rbac → system → policy → platform → tenants</p></div><div class="arr">→</div>
+  <div class="node teal"><b>a Kustomization per component</b><p>with its own ServiceAccount</p></div></div></div>
+<div class="down">↓ <span class="badge">next cluster: promote from the one before</span></div>
+</div></body></html>

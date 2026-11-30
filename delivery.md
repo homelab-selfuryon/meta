@@ -206,56 +206,10 @@ the `gitops` OCIRepository and root Kustomization).
 
 ## Flow: an application change
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart TB
-    subgraph pr["PR #12 in notes-api"]
-        direction LR
-        ci["<b>ci.yaml</b> → rust-ci<br/>fmt, clippy, test,<br/>cargo-deny, cue vet"]
-        preview["<b>preview.yaml</b> (label preview)<br/>→ app-preview: image<br/>pr-12-&lt;sha7&gt;, manifests:pr-12"]
-        appset["<b>Argo ApplicationSet</b><br/>namespace notes-pr-12,<br/>removed with the label or PR"]
-        ci ~~~ preview --> appset
-    end
-
-    subgraph main["merge to main"]
-        direction LR
-        rp["<b>release-please</b><br/>release PR, changelog<br/>(octo-sts token)"]
-        tag(["merge the release PR<br/>→ tag v1.2.0"])
-        rp --> tag
-    end
-
-    subgraph release["tag v1.2.0: app-release, environment staging"]
-        direction LR
-        image["<b>image</b><br/>buildx, push, sign,<br/>SBOM, provenance"]
-        manifests["<b>manifests:v1.2.0</b><br/>render staging + prod,<br/>sign"]
-        stg["<b>PR to gitops</b><br/>…/staging.json<br/>auto-merge"]
-        image --> manifests --> stg
-    end
-
-    subgraph prod["Actions → promote from v1.2.0, environment prod"]
-        direction LR
-        resolve["<b>app-promote</b><br/>resolve and verify<br/>manifests:v1.2.0"]
-        prodpr["<b>PR to gitops</b><br/>…/prod.json<br/>team approves"]
-        resolve --> prodpr
-    end
-
-    subgraph deliver["cluster"]
-        direction LR
-        gitops["<b>gitops</b><br/>verify, merge,<br/>publish alpha-01"]
-        flux["<b>Flux</b><br/>verifies the artifact,<br/>applies Applications"]
-        argo["<b>Argo CD</b><br/>syncs notes-staging,<br/>notes-prod as deployer"]
-        gitops --> flux --> argo
-    end
-
-    pr --> main --> release
-    release -->|"staging: auto-merge"| deliver
-    release ~~~ prod
-    prod -->|"prod: team approves"| deliver
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/app-change-dark.png">
+  <img alt="Pull request: CI and an optional preview. Release: release-please, tag, signed image and manifests, PR to gitops staging.json that auto-merges. Promote: from the tag, PR to gitops prod.json that the team approves. Cluster: gitops publishes, Flux applies, Argo CD syncs as the team." src="diagrams/app-change-light.png">
+</picture>
 
 The release-please token comes from octo-sts, so the tag it pushes triggers workflows. app-release's
 token for gitops is also from octo-sts (`sub …:environment:staging`, workflow `app-release.yaml`).
@@ -267,70 +221,20 @@ revert the PR in `gitops`.
 
 ## Flow: a platform change
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart TB
-    subgraph pc["platform-components"]
-        direction LR
-        bump["<b>Renovate</b><br/>bumps latest.json<br/>(or a person edits)"]
-        promote["<b>cue cmd promote</b><br/>-t to=alpha-01<br/>→ pins.json, PR"]
-        checks["<b>PR checks</b><br/>render, whitelists,<br/>Kyverno, object diff"]
-        bump --> promote --> checks
-    end
-
-    subgraph rel["merge"]
-        direction LR
-        release["<b>components-release</b><br/>render, push the<br/>cluster artifact, sign"]
-        gpr["<b>PR to gitops</b><br/>alpha-01/releases.json<br/>platform approves"]
-        release --> gpr
-    end
-
-    subgraph cluster["merge in gitops"]
-        direction LR
-        publish["<b>gitops publish</b>"]
-        oci["<b>Flux</b><br/>OCIRepository<br/>(verify)"]
-        ks["set Kustomization<br/>→ component<br/>Kustomizations"]
-        publish --> oci --> ks
-    end
-
-    pc --> rel --> cluster --> next(["next cluster: cue cmd promote<br/>-t from=alpha-01 -t to=&lt;next&gt;"])
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/platform-change-dark.png">
+  <img alt="Renovate bumps latest.json, promote copies versions into a cluster's pins.json; the PR renders, checks and shows an object diff; on main a signed cluster artifact is pushed and a PR to gitops releases.json opened for the platform to approve; after merge gitops publishes, Flux verifies and applies set by set; the next cluster is promoted from the one before." src="diagrams/platform-change-light.png">
+</picture>
 
 PR checks: `helm template` + CUE render per cluster, whitelist check, Kyverno, object diff. Flux:
 OCIRepository (cosign verify) → set Kustomization → component Kustomizations.
 
 ## Flow: a secret
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart TB
-    subgraph write["writes"]
-        direction LR
-        roles["<b>platform-terraform/openbao</b><br/>a role per app × env,<br/>its own path only"]
-        owner["<b>owner</b>, private access<br/>bao kv put kv/notes/prod/<br/>notes-api/example-key"]
-    end
-
-    bao[("OpenBao")]
-
-    subgraph read["pod start"]
-        direction LR
-        deploy["<b>deploy.cue</b><br/>secrets: [#quot;example-key#quot;]"]
-        spc["<b>SecretProviderClass</b><br/>role notes-prod-notes-api"]
-        csi["<b>CSI driver</b><br/>Kubernetes auth with the<br/>pod's SA token, writes<br/>/var/run/secrets/app/example-key"]
-        deploy --> spc --> csi
-    end
-
-    write --> bao
-    bao <--> read
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/secret-dark.png">
+  <img alt="platform-terraform creates an OpenBao role per app and environment and the owner writes the secret with bao kv put; at pod start the SecretProviderClass from deploy.cue makes the CSI driver log in to OpenBao with the pod's ServiceAccount token and write the secret as a file." src="diagrams/secret-light.png">
+</picture>
 
 The owner writes over private access; `platform-terraform/openbao` holds one role per app ×
 environment, each limited to its own path.
@@ -444,28 +348,10 @@ PRs from the branch `catalog/sync` and does not wait for any of them.
 
 Members can't create repositories, so a new app starts as a PR to the platform:
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart TB
-    subgraph platform["platform"]
-        direction LR
-        pr["<b>PR to catalog</b><br/>notes-search in teams/&lt;team&gt;.cue<br/>(new team: a new file)"]
-        tf["<b>platform-terraform PR</b><br/>merge, tofu apply github/ + openbao/:<br/>repository from template,<br/>properties, environments, roles"]
-        rest["<b>platform-components PR</b> (namespaces)<br/><b>gitops PR</b> ({} version files,<br/>CODEOWNERS; team == owner-team)"]
-        pr --> tf --> rest
-    end
-
-    subgraph team["team"]
-        direction LR
-        rename["<b>first PR</b><br/>renames the template<br/>(Cargo, deploy.cue)"]
-    end
-
-    platform --> team --> tag(["first tag → normal release flow"])
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/onboarding-dark.png">
+  <img alt="A PR to catalog adds the app; catalog sync opens a PR in each consumer; they merge in order: platform-terraform (tofu apply: repository, environments, OpenBao roles), platform-components (namespaces, quotas), gitops (version files, CODEOWNERS); then the team's first PR renames the template and the first tag starts the normal release flow." src="diagrams/onboarding-light.png">
+</picture>
 
 `catalog.json` at the root of `platform-terraform` is read by both `github/` and `openbao/`. The custom properties `owner-team` and `kind` are added to the Actions OIDC token
 (`repo_property_owner_team`, `repo_property_kind`), so octo-sts trust policies can require them.

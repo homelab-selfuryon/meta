@@ -12,6 +12,7 @@ open?"**
 - `<repo>.md` — one card per repository (`dot-github.md` for `.github`).
 - [`decisions.md`](decisions.md) — decision log plus open questions.
 - [`security-baseline.md`](security-baseline.md) — the principles every repository follows.
+- [`diagrams/`](diagrams/) — the pictures: HTML rendered to light and dark PNGs (`diagrams/render.sh`).
 - [`org.md`](org.md) — the GitHub organization and its settings.
 
 ## Using it

@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script></head>
+<body data-width="960"><div class="canvas">
+<div class="lane"><div class="lbl">platform</div><div class="row">
+  <div class="node blue"><b>PR to catalog</b><p>the app in <code>teams/&lt;team&gt;.cue</code>; a new team is a new file</p></div><div class="arr">→</div>
+  <div class="node"><b>catalog sync</b><p>each consumer gets its view as a PR, token from octo-sts</p></div></div></div>
+<div class="down">↓ <span class="badge">merge in this order</span></div>
+<div class="lane"><div class="lbl">consumers</div><div class="row">
+  <div class="node"><b>platform-terraform</b><p><code>tofu apply</code>: repository from the template, environments, OpenBao roles</p></div><div class="arr">→</div>
+  <div class="node"><b>platform-components</b><p>namespaces, quotas, deploy ServiceAccounts</p></div><div class="arr">→</div>
+  <div class="node"><b>gitops</b><p>empty version files, CODEOWNERS</p></div></div></div>
+<div class="down">↓</div>
+<div class="lane teal"><div class="lbl">team</div><div class="row">
+  <div class="node teal"><b>first PR</b><p>renames the template: Cargo, deploy.cue</p></div><div class="arr">→</div>
+  <div class="node teal"><b>first tag</b><p>the normal release flow from here</p></div></div></div>
+</div></body></html>

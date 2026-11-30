@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script><style>.flow { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; } .flow .arr { color: var(--muted); }
+.grid { display: grid; grid-template-columns: 1fr 250px; column-gap: 18px; }
+.code pre { font-size: 13.5px; }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; margin-bottom: 8px; border-left-width: 3px; }
+.note b { display: block; font-weight: 700; } .note span { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 3px; }</style></head>
+<body data-width="960"><div class="canvas">
+<div class="flow"><span class="badge">Renovate → registry/latest.json</span><span class="arr">→</span><span class="badge">promote</span><span class="arr">→</span><span class="badge auto">clusters/&lt;cluster&gt;/pins.json</span></div>
+<div class="grid">
+<div class="code"><div class="bar"><i></i><i></i><i></i><span>clusters/alpha-01/pins.json</span></div><pre>{
+  <span class="k">"cilium"</span>: <span class="s">"1.20.5@sha256:873a782bf106…b69935"</span>,
+  <span class="k">"kyverno"</span>: <span class="s">"3.10.0@sha256:290ff54d4b7d…c2eba2"</span>,
+  <span class="k">"kyverno:kyverno"</span>: <span class="s">"v1.20.0@sha256:9de49c5416ea…8f359d"</span>,
+  <span class="k">"cert-manager"</span>: <span class="s">"v1.21.3@sha256:e482675aec32…73f240"</span>,
+  <span class="k">"cert-manager:controller"</span>: <span class="s">"v1.21.3@sha256:9f4f96a33c77…290dcc"</span>,
+  <span class="k">"metrics-server"</span>: <span class="s">"3.14.0@0716b65c02ce…2aa01b8a"</span>,
+  <span class="k">"metrics-server:metrics-server"</span>: <span class="s">"v0.9.1@sha256:9b0ba192…df329b"</span>,
+  <span class="c">…</span>
+}</pre></div>
+<div>
+<div class="note" style="border-left-color:var(--blue)"><b>&lt;component&gt;</b><span>the chart: OCI by digest, git by its tag's commit</span></div>
+<div class="note" style="border-left-color:var(--green)"><b>&lt;component&gt;:&lt;image&gt;</b><span>every image by digest, bumped with its chart</span></div>
+<div class="note" style="border-left-color:var(--amber)"><b>freeze · skip · hold</b><span>versions differ per cluster, each change a PR</span></div>
+<div class="note" style="border-left-color:var(--teal)"><b>enforced</b><span>Kyverno admits only images from the render</span></div>
+</div></div></div></body></html>

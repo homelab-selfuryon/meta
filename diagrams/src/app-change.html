@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script></head>
+<body data-width="960"><div class="canvas">
+<div class="lane"><div class="lbl">pull request in the app repository</div><div class="row" style="gap:14px">
+  <div class="node"><b>ci.yaml</b><p>fmt, clippy, tests, cargo-deny, cue vet; <code>final-check</code> is required</p></div>
+  <div class="node"><b>label <code>preview</code></b><p>image and manifests for the PR, namespace <code>&lt;team&gt;-pr-&lt;n&gt;</code>, removed with the label</p></div></div></div>
+<div class="down">↓ <span class="badge">merge to main</span></div>
+<div class="lane"><div class="lbl">release</div><div class="row">
+  <div class="node"><b>release-please</b><p>release PR with the changelog</p></div><div class="arr">→</div>
+  <div class="node"><b>tag v1.2.0</b><p>image and manifests, signed, SBOM, provenance</p></div><div class="arr">→</div>
+  <div class="node blue"><b>PR to gitops</b><p><code>staging.json</code></p><span class="badge auto">auto-merge</span></div></div></div>
+<div class="down">↓</div>
+<div class="lane"><div class="lbl">promote</div><div class="row">
+  <div class="node"><b>Actions → promote</b><p>from the tag, environment <code>prod</code></p></div><div class="arr">→</div>
+  <div class="node"><b>verify</b><p>the signed manifests of that tag</p></div><div class="arr">→</div>
+  <div class="node blue"><b>PR to gitops</b><p><code>prod.json</code></p><span class="badge approve">team approves</span></div></div></div>
+<div class="down">↓ <span class="badge">merge in gitops</span></div>
+<div class="lane teal"><div class="lbl">cluster</div><div class="row">
+  <div class="node teal"><b>gitops</b><p>verifies signers on the PR, publishes a signed artifact</p></div><div class="arr">→</div>
+  <div class="node teal"><b>Flux</b><p>verifies it, applies the Applications</p></div><div class="arr">→</div>
+  <div class="node teal"><b>Argo CD</b><p>syncs the app as the team's ServiceAccount</p></div></div></div>
+</div></body></html>

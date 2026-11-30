@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="edges.js"></script><style>.canvas { display: grid; grid-template-columns: 240px 250px 200px; column-gap: 110px; row-gap: 70px; align-items: center; }</style></head>
+<body data-width="960"><div class="canvas">
+  <div class="node" id="kubelet" style="grid-column:1;grid-row:1"><b>kubelet</b><p>projects a ServiceAccount token, audience <code>notes-api</code>, rotated before expiry</p></div>
+  <div class="node blue" id="stats" style="grid-column:1;grid-row:2"><b>notes-stats</b><p>reads <code>/var/run/secrets/tokens/notes-api/token</code> on every call</p></div>
+  <div class="node teal" id="api" style="grid-column:2;grid-row:2"><b>notes-api</b><p>checks the signature, the audience and that the subject is on its allowlist</p></div>
+  <div class="node" id="kas" style="grid-column:3;grid-row:2"><b>kube-apiserver</b><p>the cluster's token signing keys</p></div>
+  <div style="grid-column:2/4;grid-row:1;align-self:end;color:var(--muted);font-size:14px;line-height:1.5">No API key to leak, share or rotate. The egress rule comes from <code>calls</code> in notes-stats' deploy.cue, the allowlist from <code>allowFrom</code> in notes-api's.</div>
+</div>
+<script>EDGES = [["#kubelet","#stats",{from:"b",to:"t",label:"token file"}],["#stats","#api",{label:"Bearer token",dy:-16}],["#api","#kas",{kind:"pr",label:"keys",dy:-16}]];</script></body></html>

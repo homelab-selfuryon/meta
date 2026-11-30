@@ -1,0 +1,57 @@
+/* Shared look of the diagrams: one palette, a light and a dark theme (?theme=light|dark). */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=block");
+
+:root {
+  --panel: #ffffff; --panel2: #f3f5fa; --lane: rgba(15, 23, 42, 0.035); --line: #d3d9e6;
+  --text: #0f172a; --muted: #56617d; --teal: #0d9488; --blue: #3557c8; --amber: #b45309;
+  --green: #3f7d12; --pink: #be185d; --teal-bg: rgba(13, 148, 136, 0.1); --blue-bg: rgba(53, 87, 200, 0.08);
+}
+:root[data-theme="dark"] {
+  --panel: #121a2e; --panel2: #1a2440; --lane: rgba(255, 255, 255, 0.03); --line: #2c3858;
+  --text: #e6ebf5; --muted: #8e9ab6; --teal: #5eead4; --blue: #86a8ff; --amber: #fbbf24;
+  --green: #a3e635; --pink: #f472b6; --teal-bg: rgba(94, 234, 212, 0.1); --blue-bg: rgba(134, 168, 255, 0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body { font-family: Inter, sans-serif; color: var(--text); padding: 24px; font-size: 15px; }
+.canvas { position: relative; }
+.mono, code, pre { font-family: "JetBrains Mono", monospace; font-variant-ligatures: none; }
+code { font-size: 0.9em; }
+
+/* A box: title, optional text. */
+.node { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; }
+.node b { display: block; font-weight: 700; font-size: 15px; }
+.node p { color: var(--muted); font-size: 13.5px; line-height: 1.42; margin-top: 4px; }
+.node.blue { border-color: var(--blue); }
+.node.teal { border-color: var(--teal); }
+.node.art { border-style: dashed; border-radius: 999px; text-align: center; padding: 10px 16px; }
+.node.art p { font: 500 12px "JetBrains Mono", monospace; color: var(--teal); margin-top: 2px; }
+
+/* A group of boxes (a stage, a place). */
+.lane { background: var(--lane); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px 14px; }
+.lane.teal { border-color: var(--teal); background: var(--teal-bg); }
+.lane > .lbl { font: 600 11.5px "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 2px 10px; }
+.lane.teal > .lbl { color: var(--teal); }
+.row { display: flex; align-items: stretch; }
+.row > .node { flex: 1; }
+.row > .arr { flex: none; width: 34px; display: grid; place-items: center; color: var(--muted); font-size: 20px; }
+.down { display: flex; align-items: center; justify-content: center; gap: 10px; height: 40px; color: var(--muted); font-size: 20px; }
+.down .badge { font-size: 12px; }
+
+.badge { display: inline-block; font: 600 11.5px "JetBrains Mono", monospace; padding: 3px 8px; border-radius: 999px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.badge.auto { color: var(--teal); border-color: var(--teal); background: var(--teal-bg); }
+.badge.approve { color: var(--amber); border-color: var(--amber); }
+.node .badge { margin-top: 8px; }
+
+/* Code panel. */
+.code { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.code .bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: var(--panel2); border-bottom: 1px solid var(--line); font: 500 12.5px "JetBrains Mono", monospace; color: var(--muted); }
+.code .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.code .bar span { margin-left: 8px; }
+.code pre { font: 400 15px/1.6 "JetBrains Mono", monospace; padding: 14px 18px; white-space: pre; }
+.k { color: var(--blue); } .s { color: var(--green); } .n { color: var(--amber); } .c { color: var(--muted); font-style: italic; }
+
+/* Edges drawn by edges.js. */
+svg.edges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.elabel { position: absolute; transform: translate(-50%, -50%); font: 600 11.5px "JetBrains Mono", monospace; color: var(--muted); background: var(--panel2); border: 1px solid var(--line); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.icon { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-feature-settings: "liga"; }

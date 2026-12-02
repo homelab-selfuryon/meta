@@ -343,6 +343,19 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
   and environment, on-prem prices). No UI exposed until human access to web UIs is decided.
   ~~Prometheus SaaS~~: the free tiers keep 14 days (Grafana Cloud) or cover a few hundred series
   (Amazon), too little for monthly cost reports, and it adds a token and egress.
+- **2026-12-02 — App metrics: `metrics: true` in `#App`, a port of their own, scraped by
+  VictoriaMetrics.**
+  - platform-kit renders a container port `metrics` (9090, `METRICS_PORT`) and a network policy
+    rule that lets only `victoria-metrics-system` reach it. The Service and the HTTPRoute never
+    carry it, so `/metrics` is not public even for a `public` app.
+  - VictoriaMetrics discovers pods (`kubernetes_sd`, role `pod`) and keeps those with
+    `app.kubernetes.io/managed-by: platform-kit` and a port named `metrics`. Target labels
+    `namespace`, `pod`, `app`, `team`, `env`; `honor_labels` off, so an app cannot pass for
+    another.
+  - The Rust template serves `/metrics` on a second listener: request count and latency per route
+    template (unmatched paths are not counted), `app_info` with the version.
+  - ~~VictoriaMetrics operator and `VMPodScrape` per app~~: a CRD and an operator for one scrape
+    job. ~~`/metrics` on the app port~~: public apps would publish it through the Gateway.
 
 ### Secrets
 
@@ -431,7 +444,7 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
   top of it. Break-glass never depends on it.
 - **Human identity** for web UIs (Argo CD, Grafana, Hubble, OpenBao): GitHub via Dex, Pocket ID,
   Kanidm, or the private network identity only.
-- **Observability:** metrics are in place (VictoriaMetrics, 2026-11-20); open: VictoriaLogs + Vector,
+- **Observability:** metrics are in place (VictoriaMetrics, 2026-11-20; app metrics 2026-12-02); open: VictoriaLogs + Vector,
   Grafana (possibly Grafana Cloud as the UI only, over the private network), alerting, node-exporter;
   API audit log shipped where admins can't delete it.
 - **FinOps:** OpenCost on VictoriaMetrics with on-prem prices (hardware amortization plus power)

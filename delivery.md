@@ -327,21 +327,23 @@ view first.
 }
 ```
 
-| Repository            | Its view (`views.cue`)                                                                   | What it adds of its own                                  | Where                                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `platform-terraform`  | every team: `description`; every app: `team`, `description`, `tier`, `lifecycle`, `envs` | team permissions (`github/locals.tf`), roles             | `catalog.json` (root), read by `github/` and `openbao/`                                     |
-| `platform-components` | tenant teams (names)                                                                     | size and quotas (`teams/schema.cue`, `teams/<team>.cue`) | `teams/catalog.json`, embedded by `teams/catalog.cue`                                       |
-| `gitops`              | every app: `team`, `envs`, `cluster`                                                     | repo (= app name), preview (from `envs`), the clusters   | `catalog.json` (root), embedded by `registry.cue`; `gitops_checks.py sync` derives the rest |
+| Repository            | Its view (`views.cue`)                                                                   | What it adds of its own                                  | Where                                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `platform-terraform`  | every team: `description`; every app: `team`, `description`, `tier`, `lifecycle`, `envs` | team permissions (`github/locals.tf`), roles             | `catalog.json` (root), read by `github/` and `openbao/`                                        |
+| `platform-components` | tenant teams (names)                                                                     | size and quotas (`teams/schema.cue`, `teams/<team>.cue`) | `teams/catalog.json`, embedded by `teams/catalog.cue`                                          |
+| `gitops`              | every app: `team`, `envs`, `cluster`                                                     | repo (= app name), preview (from `envs`), the clusters   | `catalog.json` (root), embedded by `registry.cue`; `gitops_checks.py sync` derives the rest    |
+| `.github`             | every app: `tier`                                                                        | the delay of each wave                                   | `catalog.json` (root); `scripts/tiers.sh` derives `tiers.json`, the platform-kit release waves |
 
 Only facts are in the catalog (decisions.md, 2026-11-26): a setting of one system is that system's
 default plus the values one team needs, in its own repository.
 
 Each repository keeps the file byte for byte as generated (prettier skips it). In `gitops` a catalog
 PR also carries what `scripts/gitops_checks.py sync` derives: `{}` version files of new apps, the
-removal of apps that left, and the generated `prod.json` block in `CODEOWNERS`.
+removal of apps that left, and the generated `prod.json` block in `CODEOWNERS`. In `.github` it
+carries `tiers.json` as well.
 
 Order: merge and apply `platform-terraform` first (the GitHub team and repository must exist), then
-the others. Catalog CI (job `sync` in `ci.yaml`, octo-sts identity `catalog-sync`) opens the three
+the others. Catalog CI (job `sync` in `ci.yaml`, octo-sts identity `catalog-sync`) opens the four
 PRs from the branch `catalog/sync` and does not wait for any of them.
 
 ## Flow: a new app (onboarding)

@@ -110,6 +110,22 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
 
 ### Paved road
 
+- **2026-12-01 — `#App` is an API: compatibility by version, release waves by tier, a render diff
+  per app.** The checks scale with the number of apps:
+  - Versions: inside `@v0` an update never breaks a `deploy.cue` that the previous release
+    accepted; a breaking change is a new major (`@v1`), the old one keeps getting fixes until the
+    apps have moved, a deprecated field first stays valid and is announced in the release notes, and
+    a move is a PR per app that rewrites its `deploy.cue`.
+  - Waves: Renovate brings platform-kit to tier-3 apps (and every non-app repository) right away,
+    to tier-2 after 2 days and to tier-1 after 5 (`.github` `tiers.json`, generated from the
+    catalog).
+  - Each app's own CI is the gate: `render-diff` (github-workflows) renders staging and prod at the
+    PR's base and head and fails a Renovate PR whose render changes; Renovate merges platform-kit
+    updates itself (`platformAutomerge: false`), so such a PR waits for a person.
+  - By hand: platform-kit's workflow Apps renders every catalog app at a ref and at a base.
+    ~~Render every app on every platform-kit PR~~ — fine for two apps, not for hundreds. ~~A schema
+    subsumption check~~ — the CUE CLI has none and OpenAPI export fails on the schema's disjunctions;
+    the Go API would add Go code to the repository.
 - **2026-11-07 — CUE, no per-app Helm charts, no IDP.** One platform CUE module validates and
   renders `deploy.cue`. Rejected at this scale: Backstage/OpenChoreo-style IDPs, KubeVela (CUE +
   GitOps gives the same without CRDs), Kratix, KusionStack, Humanitec, Kubero, Devtron. Timoni is a
@@ -277,6 +293,7 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
 - **2026-11-24 — The org's own packages skip Renovate's release-age soak.** `homelab-selfuryon/**`
   (platform-kit, github-workflows, CUE modules) gets `minimumReleaseAge: null` in the shared preset;
   everything else still waits three days. Every repository extends the preset, meta included.
+  2026-12-01: platform-kit follows the release waves by tier instead (Paved road, 2026-12-01).
 - **2026-11-09 — alpha-01 runs without disk encryption for now.** The node was installed
   before the platform design with Secure Boot off; Talos encrypts a volume only when it creates it,
   so TPM-sealed LUKS2 needs a reinstall with Secure Boot on. Bootstrapped on the existing install

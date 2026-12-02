@@ -91,6 +91,7 @@ app.#App & {
 	port:   8080
 	size:   "small"          // small | medium | large → resources, replicas per env
 	public: true             // HTTPRoute on the environment's Gateway
+	metrics: true            // /metrics on METRICS_PORT (9090), scraped by VictoriaMetrics
 	database: postgres: {}   // CloudNativePG cluster, credentials as files
 	secrets: ["example-key"] // OpenBao kv/<team>/<env>/<name>/, files in /var/run/secrets/app/
 	env: LOG_LEVEL: "info"   // non-secret config only
@@ -113,17 +114,19 @@ Render interface (used by the reusable workflows, also runnable locally):
 What `#App` renders: ServiceAccount (no token automount), Deployment (PSA restricted, non-root
 65532, read-only rootfs, drop ALL, seccomp `RuntimeDefault`, image by digest, `/healthz` and `/readyz`
 probes), Service, PodDisruptionBudget (prod), HTTPRoute (if `public`), CiliumNetworkPolicy (ingress
-from `allowFrom` and the Gateway, egress to DNS, `calls`, `egressFQDN`, the database, kube-apiserver
-if `kubeAPI`), CloudNativePG `Cluster` (if `database`), SecretProviderClass for OpenBao (if
-`secrets`). Mount points: `/var/run/secrets/app/<key>`, `/var/run/secrets/db/` (CNPG `-app`
-Secret: `uri`, `username`, `password`, …), `/var/run/secrets/tokens/<app>/token` (projected,
-audience `<app>`), `/var/run/secrets/kube-api/{token,ca.crt}` (if `kubeAPI`: projected token
-with the API server audience + cluster CA, to fetch the JWKS).
+from `allowFrom`, the Gateway and VictoriaMetrics on the metrics port, egress to DNS, `calls`,
+`egressFQDN`, the database, kube-apiserver if `kubeAPI`), CloudNativePG `Cluster` (if `database`),
+SecretProviderClass for OpenBao (if `secrets`). Mount points: `/var/run/secrets/app/<key>`,
+`/var/run/secrets/db/` (CNPG `-app` Secret: `uri`, `username`, `password`, …),
+`/var/run/secrets/tokens/<app>/token` (projected, audience `<app>`),
+`/var/run/secrets/kube-api/{token,ca.crt}` (if `kubeAPI`: projected token with the API server
+audience + cluster CA, to fetch the JWKS).
 
 Environment the render injects (a team's `env` may not use these names): `PORT`, `APP_ENV`,
-`APP_VERSION`; with `allowFrom`: `AUTH_AUDIENCE` (= app name) and `AUTH_ALLOWED_SUBJECTS`
-(`system:serviceaccount:<ns>:<caller>` per entry); per `calls` entry `<CALLEE>_URL`. In preview,
-`calls` go to the staging namespace and are refused there (preview identities are not allowlisted).
+`APP_VERSION`; with `metrics`: `METRICS_PORT` (9090); with `allowFrom`: `AUTH_AUDIENCE` (= app
+name) and `AUTH_ALLOWED_SUBJECTS` (`system:serviceaccount:<ns>:<caller>` per entry); per
+`calls` entry `<CALLEE>_URL`. In preview, `calls` go to the staging namespace and are refused
+there (preview identities are not allowlisted).
 
 The CUE language version is v0.17 (the release in nixpkgs). CRD schemas (Cilium, Gateway API,
 CloudNativePG, Secrets Store CSI) are closed definitions in `platform-kit/crd/`; the central

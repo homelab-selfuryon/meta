@@ -165,8 +165,9 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
   that ties `rust-toolchain.toml` to the image tags reads `-slim-trixie`.
   ~~`cgr.dev/chainguard/glibc-dynamic`~~: no openssl and rebuilt daily, but only `latest` is free
   and it adds a registry and a vendor. ~~A `.grype.yaml` exception for `libssl3`~~: see above.
-  Next step, not done: a static musl binary on `distroless/static-debian13` (no libc, no libssl in
-  the image at all).
+  ~~A static musl binary on `distroless/static-debian13`~~ (no libc, no libssl in the image),
+  2026-12-03: not planned. `cc-debian13` passes the gate, and musl would change the libc, the
+  allocator and the `aws-lc-rs` build of every app for a smaller package list.
 - **2026-11-08 — Shared devenv layers from `platform-kit`:** `base.nix` (secret and private-key
   hooks, formatters, workflow linters) for every repository, `cue.nix` for CUE repositories,
   `rust-app.nix` for apps. One copy of the CUE build and the hooks instead of one per repository.
@@ -430,6 +431,10 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
 - CloudNativePG application credentials are a Kubernetes Secret (see Secrets).
 - Prod sync is automated with self-heal; the gate is the PR, not a manual sync button (that would
   need human write access to Argo CD for prod).
+- The contents of a component's ClusterRoles are not inspected, only their names (whitelist). A
+  compromised chart could ship a stronger ClusterRole under a whitelisted name; charts are pinned
+  by digest and every render change is a reviewed PR with its diff, which is enough here
+  (2026-12-03). ~~A CI diff gate on RBAC rules or a per-component max-rules declaration~~.
 
 ## Open
 
@@ -445,9 +450,6 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
 
 ### Platform
 
-- **ClusterRole contents of a component are not inspected:** the whitelist pins names, so a
-  compromised chart could ship a stronger ClusterRole under a whitelisted name. Candidate: a CI
-  diff gate on RBAC rules, or a per-component max-rules declaration.
 - **metrics-server uses `--kubelet-insecure-tls`** until Talos `rotate-server-certificates` + a CSR
   approver are in place.
 - **Private access: NetBird** (cloud Free: 5 users, 100 machines): routing peer in the cluster
@@ -455,9 +457,10 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
   top of it. Break-glass never depends on it.
 - **Human identity** for web UIs (Argo CD, Grafana, Hubble, OpenBao): GitHub via Dex, Pocket ID,
   Kanidm, or the private network identity only.
-- **Observability:** metrics are in place (VictoriaMetrics, 2026-11-20; app metrics 2026-12-02); open: VictoriaLogs + Vector,
-  Grafana (possibly Grafana Cloud as the UI only, over the private network), alerting, node-exporter;
-  API audit log shipped where admins can't delete it.
+- **Observability:** metrics are in place (VictoriaMetrics, 2026-11-20; app metrics 2026-12-02).
+  Deferred (2026-12-03), not now: VictoriaLogs + Vector, Grafana (possibly Grafana Cloud as the UI
+  only, over the private network), alerting, node-exporter; API audit log shipped where admins
+  can't delete it.
 - **FinOps:** OpenCost on VictoriaMetrics with on-prem prices (hardware amortization plus power)
   is in place (2026-11-20, placeholder prices; `platform-components/docs/finops.md`). Open: the real
   prices, Kepler for watts per pod (privileged), rightsizing reports (KRR) and scale-to-zero for

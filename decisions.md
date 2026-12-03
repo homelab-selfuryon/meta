@@ -156,6 +156,17 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
   produces SBOM and provenance. Cost: `devenv.lock` has no Renovate manager — a scheduled
   `devenv update` workflow opens the PRs. ~~Flake devshells; Nix-built images (crane +
   `dockerTools`)~~ — more machinery than a shell and an image need.
+- **2026-12-03 — App images on Debian 13: `rust:<version>-slim-trixie` build, `distroless/cc-debian13`
+  runtime.** Distroless stopped building debian12 on 2026-09-10, so `cc-debian12` kept `libssl3`
+  3.0.20 after Debian fixed it (bookworm went to LTS): the first release scan (critical, fixed
+  only) stopped every app release. The binaries link only glibc and libgcc (TLS is rustls), but
+  the gate is about the image, not reachability, and an exception per package would outlive its
+  reason. The build stage follows to trixie so build and runtime glibc match; the Renovate rule
+  that ties `rust-toolchain.toml` to the image tags reads `-slim-trixie`.
+  ~~`cgr.dev/chainguard/glibc-dynamic`~~: no openssl and rebuilt daily, but only `latest` is free
+  and it adds a registry and a vendor. ~~A `.grype.yaml` exception for `libssl3`~~: see above.
+  Next step, not done: a static musl binary on `distroless/static-debian13` (no libc, no libssl in
+  the image at all).
 - **2026-11-08 — Shared devenv layers from `platform-kit`:** `base.nix` (secret and private-key
   hooks, formatters, workflow linters) for every repository, `cue.nix` for CUE repositories,
   `rust-app.nix` for apps. One copy of the CUE build and the hooks instead of one per repository.

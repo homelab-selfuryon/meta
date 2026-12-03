@@ -158,7 +158,8 @@ or closing the PR removes the Application, `cleanup-preview-namespaces` the name
 
 PR checks (`gitops/.github/workflows/verify.yaml`, "gitops verify" below): CUE vet and render; for every changed version file the artifact's
 signature, workflow identity and source repository (the registration's repo), and that the tag
-`version` resolves to `digest`; a release PR from an app touches only that app's version
+`version` resolves to `digest`; the commits in the signing certificate are on main (the
+github-workflows commit and the app commit the release built); a release PR from an app touches only that app's version
 files; Kyverno CLI over the referenced manifests with the policy set the cluster currently runs;
 object diff old → new as a PR comment.
 

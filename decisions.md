@@ -376,6 +376,10 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
     names are not resolved (node names are not in DNS), one DNS name at most.
   - metrics-server and VictoriaMetrics verify the kubelet against the cluster CA: no
     `--kubelet-insecure-tls`, no `insecure_skip_verify`.
+  - The other way round, kube-apiserver verifies metrics-server: its serving certificate comes
+    from the `internal-ca` ClusterIssuer and cainjector fills the APIService's `caBundle` (no
+    `insecureSkipTLSVerify`). ~~A self-signed Issuer of its own~~: each renewal changes the
+    `caBundle`, and the API server distrusts the new certificate until cainjector catches up.
   - Order on a running cluster: the approver first, then the Talos patch (`apply-config`, no
     reboot); without an approver the kubelet has no serving certificate (logs, exec and metrics
     fail).

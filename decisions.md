@@ -368,6 +368,19 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
     template (unmatched paths are not counted), `app_info` with the version.
   - ~~VictoriaMetrics operator and `VMPodScrape` per app~~: a CRD and an operator for one scrape
     job. ~~`/metrics` on the app port~~: public apps would publish it through the Gateway.
+- **2026-12-07 — Kubelet serving certificates from the cluster CA: Talos `serverTLSBootstrap` +
+  kubelet-csr-approver.**
+  - The kubelet asks for its serving certificate with a CSR (`kubernetes.io/kubelet-serving`)
+    instead of signing one itself. kubelet-csr-approver (postfinance) approves it only when the
+    node name matches `#Cluster.nodeNamePattern` and every IP is inside `network.nodeCIDRs`; DNS
+    names are not resolved (node names are not in DNS), one DNS name at most.
+  - metrics-server and VictoriaMetrics verify the kubelet against the cluster CA: no
+    `--kubelet-insecure-tls`, no `insecure_skip_verify`.
+  - Order on a running cluster: the approver first, then the Talos patch (`apply-config`, no
+    reboot); without an approver the kubelet has no serving certificate (logs, exec and metrics
+    fail).
+  - ~~alex1989hu/kubelet-serving-cert-approver~~: no checks of IPs against the node networks.
+    ~~Approving by hand~~: certificates renew every year.
 
 ### Secrets
 
@@ -450,8 +463,6 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
 
 ### Platform
 
-- **metrics-server uses `--kubelet-insecure-tls`** until Talos `rotate-server-certificates` + a CSR
-  approver are in place.
 - **Private access: NetBird** (cloud Free: 5 users, 100 machines): routing peer in the cluster
   (decided above). Open: NetBird's operator with its API server proxy (identity-based `kubectl`) on
   top of it. Break-glass never depends on it.

@@ -143,6 +143,8 @@ clusters/<cluster>/cluster.cue     the cluster: name, artifact identities
 clusters/<cluster>/releases.json   {"version": "…", "digest": "sha256:…"} (platform artifact)   ← platform-components PRs
 apps/<team>/<app>/staging.json     {"version": "v1.2.0", "digest": "sha256:…"}          ← release PR, auto-merged
 apps/<team>/<app>/prod.json        same shape                                          ← promote PR, team approves
+                                   all three also name their source, for readers: "artifact" (the OCI
+                                   repository), "git": {"repo", "commit", "changes"} (compare link)
 .github/CODEOWNERS                 * → platform; apps/*/*/staging.json → nobody; apps/<team>/*/prod.json → <team> (generated block)
 .github/chainguard/*.sts.yaml      octo-sts trust policies
 ```
@@ -159,7 +161,9 @@ or closing the PR removes the Application, `cleanup-preview-namespaces` the name
 PR checks (`gitops/.github/workflows/verify.yaml`, "gitops verify" below): CUE vet and render; for every changed version file the artifact's
 signature, workflow identity and source repository (the registration's repo), and that the tag
 `version` resolves to `digest`; the commits in the signing certificate are on main (the
-github-workflows commit and the app commit the release built); a release PR from an app touches only that app's version
+github-workflows commit and the app commit the release built); `artifact` and `git.repo` of a
+version file are the ones the release must have, and `git.commit` is the source commit of a
+signature that passes the identity checks (`cosign verify --certificate-github-workflow-sha`); a release PR from an app touches only that app's version
 files; Kyverno CLI over the referenced manifests with the policy set the cluster currently runs;
 object diff old → new as a PR comment.
 

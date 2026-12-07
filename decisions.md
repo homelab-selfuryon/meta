@@ -211,7 +211,8 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
     render logic split from its source. ~~Rendered YAML committed to git~~. ~~`gitops` polls GHCR
     instead of cross-repo PRs~~.
 - **2026-11-07 — `gitops` holds data, renders thin objects, is itself a signed OCI artifact.**
-  Version files are pure data (`{version, digest}`); the Flux and Argo CD objects are rendered from
+  Version files are pure data (`{version, digest}`, since 2026-12-07 also `artifact` and `git`
+  naming the source for readers, checked against the signature); the Flux and Argo CD objects are rendered from
   them by CUE in `gitops`, so a release PR can change a digest and nothing else. On merge to `main`
   the render is pushed as a signed OCI artifact per cluster; Flux pulls it with cosign
   verification. Argo CD has no git access at all.

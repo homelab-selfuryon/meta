@@ -107,6 +107,14 @@ generate` resolves it into one `catalog.json`. On merge, catalog CI opens a PR c
   shared Renovate preset (`default.json`). Docs live in `meta`.
 - **2026-11-07 — Docs repository `meta`.** The workspace map, decisions, delivery flow and security
   baseline, changed by PR so the decision history is the git history.
+- **2026-12-21 — Articles on the org's GitHub Pages site, `homelab-selfuryon.github.io`.** `meta` is a
+  reference for people working in the org; an article tells the story for readers outside it and
+  links back here. Jekyll without a theme, built and deployed by an Actions workflow in the
+  repository, created and configured by `platform-terraform` like every other repository.
+  ~~Medium~~: a paywall and sign-in prompts in front of the readers. ~~dev.to only~~: the text
+  would live outside the org, without PRs or signed commits; a copy there with a canonical link
+  stays possible. ~~Pages from `meta`~~: the site would be `/meta/`, and the docs repository would
+  get a build.
 
 ### Paved road
 
